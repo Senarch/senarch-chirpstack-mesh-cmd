@@ -731,13 +731,16 @@ _USAGE_COMMANDS = """Commands:
                                  request (on), or let them pass the filters (off, default)
   set-join-limit <relay_id> <n>  Join requests forwarded per device per hour (0-100,
                                  0 = no limit, default 4)
+  set-heartbeat <relay_id> <min> How often the relay sends its heartbeat (10-30 min,
+                                 default 10); see the README before going above 15
   open-wifi <relay_id> [min]     Open the relay's WiFi window for N minutes (default 30)
   close-wifi <relay_id>          Force the relay's WiFi off now
   open-lte <relay_id> [min]      Turn the relay's LTE on for N minutes (default 30)
   close-lte <relay_id>           Turn the relay's LTE off now
   gps-fix <relay_id> [min]       Acquire a GPS fix (default 70, max 90) and persist the location
   gps-status <relay_id>          Report GPS acquisition status + the persisted location
-  run <name> <relay_id> [hex]    Run a named catalog command (status, power, version, restart-stack)
+  run <name> <relay_id> [hex]    Run a named catalog command (status, config, power, version,
+                                 restart-stack)
   discover <relay_id>            Ask a relay which command types it has configured
   relays [--for <s>]             List relay_ids the Border is hearing, each with its latest
                                  heartbeat path (passive; no relay_id needed). Listens 1230 s
@@ -809,6 +812,8 @@ Examples:
                                               # filter other relays' uplinks too
   mesh-cmd --local set-enforce-dc 11223344 on # enforce its duty cycle
   mesh-cmd --local set-join-limit 11223344 2  # at most 2 join requests per device per hour
+  mesh-cmd --local set-heartbeat 11223344 15  # heartbeat every 15 min
+  mesh-cmd --local run config 11223344        # the mesh settings the relay has saved
   mesh-cmd --local open-wifi 11223344 30      # open WiFi 30 min (close-wifi to force off)
   mesh-cmd --local open-lte 11223344 60       # LTE on 60 min (close-lte to turn it off)
   mesh-cmd --local gps-fix 11223344           # acquire a fix; poll with gps-status
@@ -859,6 +864,8 @@ Examples (with a mesh-cmd.conf in the current directory):
                                       # filter other relays' uplinks too
   mesh-cmd set-enforce-dc 11223344 on # enforce its duty cycle
   mesh-cmd set-join-limit 11223344 2  # at most 2 join requests per device per hour
+  mesh-cmd set-heartbeat 11223344 15  # heartbeat every 15 min
+  mesh-cmd run config 11223344        # the mesh settings the relay has saved
   mesh-cmd open-wifi 11223344 30      # open WiFi 30 min (close-wifi to force off)
   mesh-cmd open-lte 11223344 60       # LTE on 60 min (close-lte to turn it off)
   mesh-cmd gps-fix 11223344           # acquire a GPS fix (default 70 min)
@@ -988,6 +995,9 @@ def main():
     pjl = sub.add_parser("set-join-limit",
                          help="join requests forwarded per device per hour (0-100, 0 = no limit), persisted")
     pjl.add_argument("relay_id"); pjl.add_argument("per_hour", type=int)
+    phb = sub.add_parser("set-heartbeat",
+                         help="how often the relay sends its heartbeat (10-30 min), persisted")
+    phb.add_argument("relay_id"); phb.add_argument("minutes", type=int)
     po = sub.add_parser("open-wifi", help="open the relay's WiFi window for N minutes (default 30)")
     po.add_argument("relay_id"); po.add_argument("minutes", type=int, nargs="?", default=None)
     pc = sub.add_parser("close-wifi", help="force the relay's WiFi off now")
@@ -1139,6 +1149,10 @@ def main():
         if not (0 <= args.per_hour <= 100):
             sys.exit("error: the join limit must be 0-100 (0 = no limit)")
         ctype, payload = named_type("set-join-limit"), str(args.per_hour).encode()
+    elif args.cmd == "set-heartbeat":
+        if not (10 <= args.minutes <= 30):
+            sys.exit("error: the heartbeat interval must be 10-30 minutes")
+        ctype, payload = named_type("set-heartbeat"), str(args.minutes).encode()
     elif args.cmd == "open-wifi":
         if args.minutes is not None and not (1 <= args.minutes <= 720):
             sys.exit("error: minutes must be 1-720 (or omit for the relay default of 30)")
