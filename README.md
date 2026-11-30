@@ -121,6 +121,14 @@ Environment variables: `MESHCMD_BROKER`, `MESHCMD_USER`, `MESHCMD_PASS`, `MESHCM
 # never gets a join accept from using up the relay's duty cycle. Persisted.
 ./mesh-cmd --config mesh-cmd.conf set-join-limit 11223344 2
 
+# how often the relay sends its heartbeat: 10-30 minutes, SenOS default 10.
+# Longer saves airtime (a heartbeat is about 50 ms per hop at SF6), but the
+# border notices a dead relay later, and `relays` must listen longer
+# (--for, two intervals plus a margin). Above 15 min ChirpStack shows the relay
+# offline between heartbeats unless its relay stats interval is raised to at
+# least half the heartbeat. Persisted.
+./mesh-cmd --config mesh-cmd.conf set-heartbeat 11223344 15
+
 # open a mesh-only relay's WiFi window for N minutes (default 30) to reach it, then close it
 ./mesh-cmd --config mesh-cmd.conf open-wifi 11223344 30
 ./mesh-cmd --config mesh-cmd.conf close-wifi 11223344
@@ -150,6 +158,15 @@ Environment variables: `MESHCMD_BROKER`, `MESHCMD_USER`, `MESHCMD_PASS`, `MESHCM
 #      set-enforce-dc). Relays on SenOS before 2.1.0 do not send it.
 #      While an open-lte window runs the line ends with lte=on(25m,catm1):
 #      minutes left and the network type (catm1, 2g, or ? before the first check).
+./mesh-cmd --config mesh-cmd.conf run config  11223344
+#   -> hop=2 du=on sf=6 hb=10m fr=off lwo=off jl=4 edc=off dev=26000000/7 join=-
+#      The mesh settings the relay has saved (SenOS 2.1.0 and later): max hop
+#      count, direct uplink, spreading factor, heartbeat interval, filter relayed
+#      uplinks, LoRaWAN only, join requests per device per hour, enforce duty
+#      cycle, and the DevAddr and JoinEUI prefixes ("-" = none). A prefix list
+#      longer than 50 characters is sent as its count (dev=3). status' edc= is
+#      what runs now; config's is what is saved, which the relay applies when its
+#      mesh stack restarts, a few seconds after a set-* command.
 ./mesh-cmd --config mesh-cmd.conf run power   11223344
 
 # send an arbitrary proprietary command by number (type + optional hex payload)
@@ -267,6 +284,9 @@ Each `send` below is exactly equivalent to the named subcommand next to it:
 
 # join limit 2 (type 158, payload "2"=0x32)        == set-join-limit 11223344 2
 ./mesh-cmd send 11223344 158 32
+
+# heartbeat 15 min (type 159, payload "15"=0x3135) == set-heartbeat 11223344 15
+./mesh-cmd send 11223344 159 3135
 
 # open WiFi for 30 min (type 129, payload "30")    == open-wifi 11223344 30
 ./mesh-cmd send 11223344 129 3330

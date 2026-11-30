@@ -80,9 +80,15 @@
       "params": [ { "name": "per_hour", "type": "int", "min": 0, "max": 100 } ]
     },
     {
+      "type": 159,
+      "name": "set-heartbeat",
+      "description": "How often the relay sends its heartbeat, in minutes (10-30, SenOS default 10). Longer saves airtime but the border notices a dead relay later; above 15 min ChirpStack shows the relay offline between heartbeats unless its relay stats interval is raised. Persisted.",
+      "params": [ { "name": "minutes", "type": "int", "min": 10, "max": 30 } ]
+    },
+    {
       "type": 200,
       "name": "status",
-      "description": "Compact health snapshot: uptime, load, temperature, memory, SenOS version, and the relay's duty cycle per band against its limit (dc=M:3.21%/1.00%,L:0.40%/1.00%); while an open-lte window runs, also lte=on(<minutes left>m,catm1|2g).",
+      "description": "Compact health snapshot: uptime, load, temperature, memory, SenOS version, and the relay's duty cycle per band against its limit (dc=M:3.21%/1.00%,L:0.40%/1.00%) and whether it enforces it (edc=on|off); while an open-lte window runs, also lte=on(<minutes left>m,catm1|2g).",
       "params": []
     },
     {
@@ -107,6 +113,12 @@
       "type": 204,
       "name": "gps-status",
       "description": "Report GPS acquisition status (state/elapsed/remaining/sats) and the persisted location.",
+      "params": []
+    },
+    {
+      "type": 205,
+      "name": "config",
+      "description": "The mesh settings the relay has saved, one line: hop count, direct uplink, spreading factor, heartbeat, filter relayed uplinks, LoRaWAN only, join limit, enforce duty cycle, DevAddr and JoinEUI prefixes (a list longer than 50 characters is sent as its count).",
       "params": []
     },
     {
