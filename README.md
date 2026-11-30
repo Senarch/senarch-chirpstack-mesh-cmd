@@ -122,7 +122,7 @@ Environment variables: `MESHCMD_BROKER`, `MESHCMD_USER`, `MESHCMD_PASS`, `MESHCM
 ./mesh-cmd --config mesh-cmd.conf set-join-limit 11223344 2
 
 # how often the relay sends its heartbeat: 10-30 minutes, SenOS default 10.
-# Longer saves airtime (a heartbeat is about 50 ms per hop at SF6), but the
+# Longer saves airtime (a heartbeat is about 30 ms per hop at SF6), but the
 # border notices a dead relay later, and `relays` must listen longer
 # (--for, two intervals plus a margin). Above 15 min ChirpStack shows the relay
 # offline between heartbeats unless its relay stats interval is raised to at
